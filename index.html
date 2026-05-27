@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ml Iris With Frontend</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary:  #1e3a5f;
+      --accent:   #1a73e8;
+      --btn:      #1a73e8;
+      --btn-hov:  #1558d6;
+      --body-bg:  #eef2ff;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--body-bg); min-height: 100vh; color: #1a1a2e;
+    }
+    /* Header */
+    .hdr {
+      background: linear-gradient(135deg, #1e3a5f 0%, #0d2137 100%); color: white;
+      padding: 52px 24px 44px; text-align: center;
+    }
+    .hdr-icon { font-size: 58px; display: block; margin-bottom: 14px; }
+    .hdr h1 { font-size: 2.1rem; font-weight: 800; letter-spacing: -0.5px; }
+    .hdr p  { opacity: 0.82; margin-top: 8px; font-size: 1.05rem; }
+    /* Container */
+    .ctr { max-width: 880px; margin: 0 auto; padding: 36px 20px 64px; }
+    /* Card */
+    .card {
+      background: white; border-radius: 20px;
+      box-shadow: 0 8px 36px rgba(0,0,0,0.10); padding: 36px;
+    }
+    .card-ttl {
+      font-size: 1.1rem; font-weight: 700; color: var(--primary);
+      margin-bottom: 24px; border-bottom: 2px solid var(--body-bg);
+      padding-bottom: 14px;
+    }
+    /* Form grid */
+    .fgrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 18px; margin-bottom: 28px;
+    }
+    .field label {
+      display: block; font-size: 0.73rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      color: #888; margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%; padding: 11px 14px;
+      border: 2px solid #e8eaed; border-radius: 10px;
+      font-size: 0.97rem; color: #1a1a2e; outline: none;
+      background: #fafafa;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px #1a73e833;
+      background: white;
+    }
+    .field input::placeholder { color: #c0c0c0; }
+    /* Button */
+    .btn-p {
+      width: 100%; padding: 15px;
+      background: var(--btn); color: white; border: none;
+      border-radius: 12px; font-size: 1.1rem; font-weight: 700;
+      cursor: pointer; letter-spacing: 0.02em;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+      transition: background 0.2s, transform 0.12s, box-shadow 0.2s;
+    }
+    .btn-p:hover  { background: var(--btn-hov); box-shadow: 0 6px 18px rgba(0,0,0,0.2); }
+    .btn-p:active { transform: scale(0.99); }
+    .btn-p:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; }
+    /* Result */
+    .result {
+      margin-top: 28px; padding: 24px 28px;
+      background: var(--body-bg); border-radius: 14px;
+      border-left: 5px solid var(--accent);
+      display: none; animation: slideIn 0.32s ease;
+    }
+    .result.show { display: block; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .res-row { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+    .res-lbl { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #aaa; }
+    .res-val { font-size: 2rem; font-weight: 800; color: var(--primary); }
+    /* Probability bars */
+    .prob-sec { margin-top: 18px; }
+    .prob-ttl { font-size: 0.73rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #bbb; margin-bottom: 12px; }
+    .prob-item { margin-bottom: 10px; }
+    .prob-hdr  { display: flex; justify-content: space-between; font-size: 0.85rem; color: #555; margin-bottom: 5px; font-weight: 500; }
+    .prob-bg   { height: 10px; background: #e5e7eb; border-radius: 5px; overflow: hidden; }
+    .prob-fill {
+      height: 10px; border-radius: 5px; background: var(--accent);
+      transition: width 0.6s cubic-bezier(.4,0,.2,1); width: 0;
+    }
+    .err { color: #dc2626; font-size: 0.9rem; font-weight: 500; margin-top: 8px; }
+    /* Spinner */
+    .spin {
+      display: inline-block; width: 17px; height: 17px;
+      border: 3px solid rgba(255,255,255,0.35);
+      border-top-color: white; border-radius: 50%;
+      animation: rot 0.75s linear infinite;
+      vertical-align: middle; margin-right: 8px;
+    }
+    @keyframes rot { to { transform: rotate(360deg); } }
+    /* Footer */
+    .ftr { text-align: center; padding: 28px; color: #ccc; font-size: 0.82rem; }
+    .ftr a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    .ftr a:hover { text-decoration: underline; }
+    @media (max-width: 520px) {
+      .hdr h1 { font-size: 1.5rem; }
+      .card   { padding: 22px 16px; }
+      .res-val { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="hdr">
+  <span class="hdr-icon">🤖</span>
+  <h1>Ml Iris With Frontend</h1>
+  <p>AI-powered prediction</p>
+</div>
+
+<div class="ctr">
+  <div class="card">
+    <div class="card-ttl">Enter values and click Predict</div>
+    <form id="pForm">
+      <div class="fgrid">
+        <div class="field">
+          <label>Id</label>
+          <input type="number" name="Id" placeholder="e.g. 0" step="any">
+        </div>
+        <div class="field">
+          <label>Sepallengthcm</label>
+          <input type="number" name="SepalLengthCm" placeholder="e.g. 0" step="any">
+        </div>
+        <div class="field">
+          <label>Sepalwidthcm</label>
+          <input type="number" name="SepalWidthCm" placeholder="e.g. 0" step="any">
+        </div>
+        <div class="field">
+          <label>Petallengthcm</label>
+          <input type="number" name="PetalLengthCm" placeholder="e.g. 0" step="any">
+        </div>
+        <div class="field">
+          <label>Petalwidthcm</label>
+          <input type="number" name="PetalWidthCm" placeholder="e.g. 0" step="any">
+        </div>
+      </div>
+      <button type="submit" class="btn-p" id="pBtn">&#x1F50D;&nbsp; Predict</button>
+    </form>
+    <div class="result" id="result">
+      <div class="res-row">
+        <span class="res-lbl">Prediction</span>
+        <span class="res-val" id="resVal">—</span>
+      </div>
+      <div class="prob-sec" id="probSec" style="display:none">
+        <div class="prob-ttl">Confidence</div>
+        <div id="probBars"></div>
+      </div>
+      <div class="err" id="errMsg"></div>
+    </div>
+  </div>
+</div>
+
+<div class="ftr">
+  Powered by <a href="/docs" target="_blank">FastAPI ML API</a> &nbsp;&middot;&nbsp; <a href="/health" target="_blank">Health check</a>
+</div>
+
+<script>
+  var IS_CLASS = true;
+  var CLASSES  = ["Iris-setosa", "Iris-versicolor", "Iris-virginica"];
+
+  var form    = document.getElementById("pForm");
+  var result  = document.getElementById("result");
+  var resVal  = document.getElementById("resVal");
+  var probSec = document.getElementById("probSec");
+  var probBars= document.getElementById("probBars");
+  var errMsg  = document.getElementById("errMsg");
+  var pBtn    = document.getElementById("pBtn");
+
+  form.addEventListener("submit", function(e) {
+    e.preventDefault();
+    var payload = {};
+    form.querySelectorAll("input").forEach(function(el) {
+      var v = el.value.trim();
+      if (v !== "") payload[el.name] = isNaN(v) ? v : parseFloat(v);
+    });
+
+    pBtn.disabled = true;
+    pBtn.innerHTML = '<span class="spin"></span>Predicting&#x2026;';
+    result.classList.remove("show");
+    errMsg.textContent = "";
+    probSec.style.display = "none";
+    probBars.innerHTML = "";
+
+    fetch("/predict", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload)
+    })
+    .then(function(r) {
+      if (!r.ok) return r.text().then(function(t) { throw new Error("API " + r.status + ": " + t); });
+      return r.json();
+    })
+    .then(function(data) {
+      resVal.textContent = data.prediction;
+      if (IS_CLASS && data.probabilities) {
+        var probs  = Array.isArray(data.probabilities) ? data.probabilities : Object.values(data.probabilities);
+        var labels = CLASSES.length ? CLASSES : probs.map(function(_,i){ return "Class " + i; });
+        labels.forEach(function(cls, i) {
+          var pct = ((probs[i] || 0) * 100).toFixed(1);
+          var d = document.createElement("div");
+          d.className = "prob-item";
+          d.innerHTML = '<div class="prob-hdr"><span>' + cls + '</span><span>' + pct + '%</span></div>'
+                      + '<div class="prob-bg"><div class="prob-fill" data-p="' + pct + '"></div></div>';
+          probBars.appendChild(d);
+        });
+        probSec.style.display = "block";
+        setTimeout(function() {
+          document.querySelectorAll(".prob-fill").forEach(function(b) {
+            b.style.width = b.dataset.p + "%";
+          });
+        }, 60);
+      }
+      result.classList.add("show");
+    })
+    .catch(function(err) {
+      errMsg.textContent = err.message;
+      result.classList.add("show");
+    })
+    .finally(function() {
+      pBtn.disabled = false;
+      pBtn.innerHTML = "&#x1F50D;&nbsp; Predict";
+    });
+  });
+</script>
+</body>
+</html>
